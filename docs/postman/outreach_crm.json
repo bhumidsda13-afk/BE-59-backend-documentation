@@ -1,124 +1,100 @@
 {
+  // 1. INFO - Name and description of collection
   "info": {
-    "name": "Outreach CRM API Collection",
-    "description": "API collection for testing Outreach CRM backend endpoints.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "Outreach CRM API Collection", // Name shown in Postman left panel
+    "description": "API collection for testing Outreach CRM backend endpoints.", // What this collection is for
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" // Postman version format
   },
+
+  // 2. VARIABLES - Values we reuse in every request
   "variable": [
-    { "key": "base_url", "value": "http://localhost:8000" },
-    { "key": "token", "value": "" },
-    { "key": "lead_id", "value": "1" },
-    { "key": "campaign_id", "value": "1" },
-    { "key": "approval_id", "value": "1" }
+    { "key": "base_url", "value": "http://localhost:8000" }, // Backend address, change once here, applies everywhere
+    { "key": "token", "value": "" }, // JWT token, auto-filled after Login
+    { "key": "lead_id", "value": "1" }, // Sample Lead ID to test Get by ID
+    { "key": "campaign_id", "value": "1" }, // Sample Campaign ID
+    { "key": "approval_id", "value": "1" } // Sample Approval ID
   ],
+
+  // 3. AUTH - Applied to whole collection
   "auth": {
-    "type": "bearer",
+    "type": "bearer", // We use Bearer Token auth
     "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+    // {{token}} means take value from variable above
+    // So we don't have to paste token in every request
   },
+
+  // 4. ITEM - All folders / requests
   "item": [
     {
-      "name": "Authentication",
+      "name": "Authentication", // Folder 1
       "item": [
         {
-          "name": "Register",
+          "name": "Register", // Create new user
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "method": "POST", // POST = create data
+            "header": [{ "key": "Content-Type", "value": "application/json" }], // We are sending JSON
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+              // Example request body - example user to register
             },
             "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+            // Final URL becomes http://localhost:8000/api/auth/register
           }
         },
         {
-          "name": "Login",
+          "name": "Login", // Login to get token
           "event": [
             {
-              "listen": "test",
+              "listen": "test", // This script runs AFTER response
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res.token) {",
-                  "  pm.collectionVariables.set('token', res.token);",
+                  "const res = pm.response.json();", // Read JSON response
+                  "if (res.token) {", // If backend returns token
+                  "  pm.collectionVariables.set('token', res.token);", // Save it in variable
                   "  console.log('Token saved');",
                   "}",
-                  "if (res.access_token) {",
+                  "if (res.access_token) {", // Some backends use access_token name
                   "  pm.collectionVariables.set('token', res.access_token);",
                   "}"
-                ],
-                "type": "text/javascript"
+                ]
               }
             }
           ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}" },
             "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
           }
         }
       ]
     },
     {
-      "name": "Leads",
+      "name": "Leads", // Folder 2 - Lead management
       "item": [
-        {
-          "name": "Get All Leads",
-          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/leads", "host": ["{{base_url}}"], "path": ["api", "v1", "leads"] } }
-        },
-        {
-          "name": "Create Lead",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Rahul\",\n  \"last_name\": \"Sharma\",\n  \"email\": \"rahul@example.com\",\n  \"company\": \"Acme Pvt Ltd\",\n  \"job_title\": \"Founder\",\n  \"status\": \"new\"\n}" },
-            "url": { "raw": "{{base_url}}/api/v1/leads", "host": ["{{base_url}}"], "path": ["api", "v1", "leads"] }
-          }
-        },
-        {
-          "name": "Get Lead by ID",
-          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/leads/{{lead_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "leads", "{{lead_id}}"] } }
-        }
+        { "name": "Get All Leads", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/leads", "host": ["{{base_url}}"], "path": ["api", "v1", "leads"] } } },
+        // GET = read data, no body needed
+        { "name": "Create Lead", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"first_name\": \"Rahul\", \"email\": \"rahul@example.com\", \"company\": \"Acme Pvt Ltd\" }" }, "url": { "raw": "{{base_url}}/api/v1/leads", "host": ["{{base_url}}"], "path": ["api", "v1", "leads"] } } },
+        // POST = create new lead with example body
+        { "name": "Get Lead by ID", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/leads/{{lead_id}}", "host": ["{{base_url}}"], "path": ["api", "v1", "leads", "{{lead_id}}"] } } }
+        // {{lead_id}} = 1, so URL = /api/v1/leads/1
       ]
     },
     {
-      "name": "Campaigns",
+      "name": "Campaigns", // Folder 3 - Campaign management
       "item": [
-        {
-          "name": "Get All Campaigns",
-          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/campaigns", "host": ["{{base_url}}"], "path": ["api", "v1", "campaigns"] } }
-        },
-        {
-          "name": "Create Campaign",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Q1 Founder Outreach\",\n  \"description\": \"Cold outreach to founders\",\n  \"status\": \"draft\"\n}" },
-            "url": { "raw": "{{base_url}}/api/v1/campaigns", "host": ["{{base_url}}"], "path": ["api", "v1", "campaigns"] }
-          }
-        }
+        { "name": "Get All Campaigns", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/campaigns", "host": ["{{base_url}}"], "path": ["api", "v1", "campaigns"] } } },
+        { "name": "Create Campaign", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"name\": \"Q1 Founder Outreach\", \"status\": \"draft\" }" }, "url": { "raw": "{{base_url}}/api/v1/campaigns", "host": ["{{base_url}}"], "path": ["api", "v1", "campaigns"] } } }
       ]
     },
     {
-      "name": "Approvals",
+      "name": "Approvals", // Folder 4 - Human approval for AI drafts
       "item": [
-        {
-          "name": "Get Pending Approvals",
-          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/approvals?status=pending", "host": ["{{base_url}}"], "path": ["api", "v1", "approvals"] } }
-        },
-        {
-          "name": "Approve Draft",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"comment\": \"Looks good, send it\" }" },
-            "url": { "raw": "{{base_url}}/api/v1/approvals/{{approval_id}}/approve", "host": ["{{base_url}}"], "path": ["api", "v1", "approvals", "{{approval_id}}", "approve"] }
-          }
-        }
+        { "name": "Get Pending Approvals", "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/approvals?status=pending", "host": ["{{base_url}}"], "path": ["api", "v1", "approvals"] } } },
+        // ?status=pending = query param, filter only pending
+        { "name": "Approve Draft", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"comment\": \"Looks good, send it\" }" }, "url": { "raw": "{{base_url}}/api/v1/approvals/{{approval_id}}/approve", "host": ["{{base_url}}"], "path": ["api", "v1", "approvals", "{{approval_id}}", "approve"] } } }
+        // Human approves AI draft, then email can be sent
       ]
     }
   ]
